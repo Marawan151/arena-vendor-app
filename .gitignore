@@ -1,0 +1,16 @@
+.vscode/
+.dist/
+.dart_tool/
+build/
+.idea/
+.gradle/
+*.iml
+*.zip
+*.apk
+*.jks
+*.keystore
+local.properties
+key.properties
+.env
+.env.*
+*service-account*.json
