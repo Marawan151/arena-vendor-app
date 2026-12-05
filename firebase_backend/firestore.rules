@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isVendor() {
+      return request.auth != null &&
+        request.auth.uid == "Cyh0P7T6QvXaLoQXTkvSBh56xf22";
+    }
+
+    match /shows/{showId} {
+      allow read: if request.auth != null;
+      allow write: if isVendor();
+
+      match /sessions/{sessionId} {
+        allow read: if request.auth != null;
+        allow write: if isVendor();
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow read, delete: if isVendor();
+    }
+  }
+}

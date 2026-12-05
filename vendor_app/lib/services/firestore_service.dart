@@ -50,6 +50,16 @@ class FirestoreService {
     required List<String> timeSlots,
     required String imageBase64,
   }) async {
+    if (title.trim().isEmpty || title.length > 200 ||
+        description.trim().isEmpty || description.length > 4000 ||
+        timeSlots.isEmpty || timeSlots.length > kMaxSlots ||
+        timeSlots.toSet().length != timeSlots.length ||
+        timeSlots.any((slot) => slot.trim().isEmpty || slot.length > 120)) {
+      throw ArgumentError('Invalid show details or time slots.');
+    }
+    if (imageBase64.isEmpty || imageBase64.length > 900000) {
+      throw ArgumentError('Image too large. Choose a smaller image.');
+    }
     final showRef = _shows.doc(); // Firestore invents a unique id for us
     final batch = _db.batch();
 
@@ -110,7 +120,7 @@ class FirestoreService {
 
   /// Live feed of the bookings collection (used to trigger notifications).
   Stream<QuerySnapshot<Map<String, dynamic>>> watchBookings() =>
-      _bookings.snapshots();
+      _bookings.snapshots(includeMetadataChanges: true);
 
   List<int> _seatsFrom(Map<String, dynamic>? data) {
     final raw = data?['bookedSeats'];

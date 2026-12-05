@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "425854738457",
+    "project_id": "arena-vendor-app",
+    "storage_bucket": "arena-vendor-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:425854738457:android:59cb5fca20dee78f698a88",
+        "android_client_info": {
+          "package_name": "com.example.vendor_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhLgUdxMb1Vat6XHJODaIFHWXfVQ7kZvg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

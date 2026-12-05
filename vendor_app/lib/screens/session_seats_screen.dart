@@ -1,8 +1,8 @@
-
-import 'package:flutter/material.dart';
+﻿
+import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/local_show_service.dart';
+import '../services/firestore_service.dart';
 import '../theme.dart';
 import '../utils/format.dart';
 import '../widgets/seat_grid.dart';
@@ -22,7 +22,7 @@ class SessionSeatsScreen extends StatefulWidget {
 }
 
 class _SessionSeatsScreenState extends State<SessionSeatsScreen> {
-  late final Stream<List<int>> _bookedSeats = LocalShowService.instance
+  late final Stream<List<int>> _bookedSeats = FirestoreService.instance
       .watchBookedSeats(widget.show.id, widget.slotIndex);
 
   @override
@@ -136,3 +136,4 @@ class _Summary extends StatelessWidget {
     );
   }
 }
+

@@ -2,11 +2,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../constants.dart';
-import '../services/local_show_service.dart';
+import '../services/firestore_service.dart';
 import '../utils/format.dart';
 
 class _Slot {
@@ -136,11 +136,15 @@ class _AddShowScreenState extends State<AddShowScreen> {
     }
 
     final imageBase64 = base64Encode(_imageBytes!);
+    if (imageBase64.length > 900000) {
+      _toast('Image too large. Choose a smaller image.');
+      return;
+    }
 
     setState(() => _saving = true);
 
     try {
-      await LocalShowService.instance.addShow(
+      await FirestoreService.instance.addShow(
         title: _titleCtrl.text.trim(),
         description: _descCtrl.text.trim(),
         date: _date!,
@@ -343,3 +347,4 @@ class _AddShowScreenState extends State<AddShowScreen> {
     );
   }
 }
+

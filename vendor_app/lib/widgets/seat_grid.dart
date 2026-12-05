@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../constants.dart';
 import '../theme.dart';
 
 /// The seat map: a stage bar on top, then the seats in rows.
@@ -14,7 +13,7 @@ class SeatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = (kTotalSeats / kSeatsPerRow).ceil();
+    const rows = 5;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -22,7 +21,7 @@ class SeatGrid extends StatelessWidget {
         const gap = 8.0;
         final seatSize = math.min(
           48.0,
-          (constraints.maxWidth - gap * kSeatsPerRow) / kSeatsPerRow,
+          (constraints.maxWidth - gap * 11) / 11,
         );
 
         return Column(
@@ -50,13 +49,13 @@ class SeatGrid extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var col = 0; col < kSeatsPerRow; col++)
-                      if (row * kSeatsPerRow + col < kTotalSeats)
+                    for (var col = 0; col < 11; col++)
+                      if (row < 4 && (col == 4 || col == 5))
+                        SizedBox(width: seatSize + gap)
+                      else
                         _Seat(
-                          number: row * kSeatsPerRow + col + 1,
-                          booked: bookedSeats.contains(
-                            row * kSeatsPerRow + col + 1,
-                          ),
+                          number: row == 4 ? 37 + col : row * 9 + col + 1 - (col >= 6 ? 2 : 0),
+                          booked: bookedSeats.contains(row == 4 ? 37 + col : row * 9 + col + 1 - (col >= 6 ? 2 : 0)),
                           size: seatSize,
                         ),
                   ],

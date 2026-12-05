@@ -1,8 +1,8 @@
-
-import 'package:flutter/material.dart';
+﻿
+import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/local_show_service.dart';
+import '../services/firestore_service.dart';
 import '../widgets/show_card.dart';
 import 'add_show_screen.dart';
 
@@ -15,7 +15,7 @@ class ShowsScreen extends StatefulWidget {
 
 class _ShowsScreenState extends State<ShowsScreen> {
   late final Stream<List<Show>> _showsStream =
-      LocalShowService.instance.watchShows();
+      FirestoreService.instance.watchShows();
 
   @override
   Widget build(BuildContext context) {
@@ -92,3 +92,4 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
+

@@ -14,3 +14,6 @@ key.properties
 .env
 .env.*
 *service-account*.json
+
+*.rar
+firebase-debug.log*

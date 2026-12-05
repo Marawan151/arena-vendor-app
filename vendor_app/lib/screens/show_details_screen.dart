@@ -1,8 +1,8 @@
-
-import 'package:flutter/material.dart';
+﻿
+import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/local_show_service.dart';
+import '../services/firestore_service.dart';
 import '../theme.dart';
 import '../utils/format.dart';
 import '../widgets/show_image.dart';
@@ -46,7 +46,7 @@ class ShowDetailsScreen extends StatelessWidget {
               );
 
               if (confirmed == true) {
-                await LocalShowService.instance.deleteShow(show.id);
+                await FirestoreService.instance.deleteShow(show.id);
                 if (context.mounted) Navigator.pop(context);
               }
             },
@@ -107,7 +107,7 @@ class ShowDetailsScreen extends StatelessWidget {
   }
 }
 
-class _SessionTile extends StatelessWidget {
+class _SessionTile extends StatefulWidget {
   final Show show;
   final int slotIndex;
 
@@ -115,6 +115,36 @@ class _SessionTile extends StatelessWidget {
     required this.show,
     required this.slotIndex,
   });
+
+  @override
+  State<_SessionTile> createState() => _SessionTileState();
+}
+
+class _SessionTileState extends State<_SessionTile> {
+  late Stream<List<int>> _bookedSeats;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeStream();
+  }
+
+  void _initializeStream() {
+    _bookedSeats = FirestoreService.instance.watchBookedSeats(
+      widget.show.id,
+      widget.slotIndex,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _SessionTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.show.id != widget.show.id ||
+        oldWidget.slotIndex != widget.slotIndex) {
+      _initializeStream();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,15 +158,36 @@ class _SessionTile extends StatelessWidget {
       ),
       child: ListTile(
         leading: const Icon(Icons.schedule),
-        title: Text(show.timeSlots[slotIndex]),
-        subtitle: const Text('0 of 47 seats booked'),
+        title: Text(widget.show.timeSlots[widget.slotIndex]),
+
+        subtitle: StreamBuilder<List<int>>(
+          stream: _bookedSeats,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const Text(
+                'Unable to load booked seats',
+                style: TextStyle(color: Colors.red),
+              );
+            }
+
+            if (!snapshot.hasData) {
+              return const Text('Loading booked seats...');
+            }
+
+            final booked = snapshot.data!.length;
+            final total = widget.show.totalSeats;
+
+            return Text('$booked of $total seats booked');
+          },
+        ),
+
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => SessionSeatsScreen(
-              show: show,
-              slotIndex: slotIndex,
+              show: widget.show,
+              slotIndex: widget.slotIndex,
             ),
           ),
         ),

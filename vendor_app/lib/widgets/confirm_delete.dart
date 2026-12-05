@@ -1,8 +1,8 @@
-
-import 'package:flutter/material.dart';
+﻿
+import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/local_show_service.dart';
+import '../services/firestore_service.dart';
 
 /// Asks for confirmation, then deletes the show locally.
 /// Returns true if the show was deleted.
@@ -32,7 +32,7 @@ Future<bool> confirmAndDeleteShow(BuildContext context, Show show) async {
   if (confirmed != true) return false;
 
   try {
-    await LocalShowService.instance.deleteShow(show.id);
+    await FirestoreService.instance.deleteShow(show.id);
 
     messenger.showSnackBar(
       SnackBar(content: Text('Deleted "${show.title}"')),
@@ -46,3 +46,4 @@ Future<bool> confirmAndDeleteShow(BuildContext context, Show show) async {
     return false;
   }
 }
+
