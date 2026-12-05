@@ -23,7 +23,7 @@ class ShowCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
@@ -47,7 +47,7 @@ class ShowCard extends StatelessWidget {
                           show.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium?.copyWith(
+                          style: text.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),

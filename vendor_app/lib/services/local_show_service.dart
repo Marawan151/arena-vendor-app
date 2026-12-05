@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -26,10 +25,7 @@ class LocalShowService {
         title: 'Summer Football Tournament',
         description: 'A competitive football tournament.',
         date: DateTime(2026, 12, 20),
-        timeSlots: [
-          '12:00 PM First Session',
-          '5:00 PM Second Session',
-        ],
+        timeSlots: ['12:00 PM First Session', '5:00 PM Second Session'],
         totalSeats: kTotalSeats,
         imageBytes: null,
       ),
@@ -82,9 +78,7 @@ class LocalShowService {
   }
 
   Stream<List<int>> watchBookedSeats(String showId, int slotIndex) async* {
-    yield List.unmodifiable(
-      _bookedSeats[showId]?[slotIndex] ?? <int>[],
-    );
+    yield List.unmodifiable(_bookedSeats[showId]?[slotIndex] ?? <int>[]);
   }
 
   void _notifyShows() {

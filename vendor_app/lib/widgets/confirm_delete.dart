@@ -1,4 +1,3 @@
-﻿
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
@@ -34,9 +33,7 @@ Future<bool> confirmAndDeleteShow(BuildContext context, Show show) async {
   try {
     await FirestoreService.instance.deleteShow(show.id);
 
-    messenger.showSnackBar(
-      SnackBar(content: Text('Deleted "${show.title}"')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text('Deleted "${show.title}"')));
 
     return true;
   } catch (error) {
@@ -46,4 +43,3 @@ Future<bool> confirmAndDeleteShow(BuildContext context, Show show) async {
     return false;
   }
 }
-

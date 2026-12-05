@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -156,9 +155,8 @@ class _AddShowScreenState extends State<AddShowScreen> {
 
       Navigator.pop(context);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Show published')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Show published')));
     } catch (error) {
       if (!mounted) return;
 
@@ -178,8 +176,7 @@ class _AddShowScreenState extends State<AddShowScreen> {
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
-          keyboardDismissBehavior:
-              ScrollViewKeyboardDismissBehavior.onDrag,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
@@ -197,10 +194,7 @@ class _AddShowScreenState extends State<AddShowScreen> {
                               size: 40,
                             ),
                             const SizedBox(height: 8),
-                            Text(
-                              'Add a poster image',
-                              style: text.bodyMedium,
-                            ),
+                            Text('Add a poster image', style: text.bodyMedium),
                           ],
                         ),
                       )
@@ -235,10 +229,9 @@ class _AddShowScreenState extends State<AddShowScreen> {
                 labelText: 'Title',
                 border: OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  value == null || value.trim().isEmpty
-                      ? 'Enter a title'
-                      : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Enter a title'
+                  : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -251,10 +244,9 @@ class _AddShowScreenState extends State<AddShowScreen> {
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  value == null || value.trim().isEmpty
-                      ? 'Enter a description'
-                      : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Enter a description'
+                  : null,
             ),
             const SizedBox(height: 16),
             InkWell(
@@ -347,4 +339,3 @@ class _AddShowScreenState extends State<AddShowScreen> {
     );
   }
 }
-

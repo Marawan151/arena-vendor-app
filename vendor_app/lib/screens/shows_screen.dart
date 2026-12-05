@@ -1,4 +1,3 @@
-﻿
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
@@ -14,8 +13,8 @@ class ShowsScreen extends StatefulWidget {
 }
 
 class _ShowsScreenState extends State<ShowsScreen> {
-  late final Stream<List<Show>> _showsStream =
-      FirestoreService.instance.watchShows();
+  late final Stream<List<Show>> _showsStream = FirestoreService.instance
+      .watchShows();
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +23,7 @@ class _ShowsScreenState extends State<ShowsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const AddShowScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const AddShowScreen()),
         ),
         icon: const Icon(Icons.add),
         label: const Text('Add show'),
@@ -35,15 +32,11 @@ class _ShowsScreenState extends State<ShowsScreen> {
         stream: _showsStream,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Could not load shows.'),
-            );
+            return const Center(child: Text('Could not load shows.'));
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final shows = snapshot.data!;
@@ -55,8 +48,7 @@ class _ShowsScreenState extends State<ShowsScreen> {
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: shows.length,
-            itemBuilder: (context, index) =>
-                ShowCard(show: shows[index]),
+            itemBuilder: (context, index) => ShowCard(show: shows[index]),
           );
         },
       ),
@@ -92,4 +84,3 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
-

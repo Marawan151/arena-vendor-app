@@ -1,4 +1,3 @@
-﻿
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
@@ -109,7 +108,7 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -127,7 +126,7 @@ class _Summary extends StatelessWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? 0.0 : booked / total,
               minHeight: 8,
-              color: AppColors.booked,
+              color: AppColors.teal,
               backgroundColor: const Color(0xFFE3EAEF),
             ),
           ),
@@ -136,4 +135,3 @@ class _Summary extends StatelessWidget {
     );
   }
 }
-

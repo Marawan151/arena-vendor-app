@@ -1,4 +1,3 @@
-﻿
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
@@ -111,84 +110,48 @@ class _SessionTile extends StatefulWidget {
   final Show show;
   final int slotIndex;
 
-  const _SessionTile({
-    required this.show,
-    required this.slotIndex,
-  });
+  const _SessionTile({required this.show, required this.slotIndex});
 
   @override
   State<_SessionTile> createState() => _SessionTileState();
 }
 
 class _SessionTileState extends State<_SessionTile> {
-  late Stream<List<int>> _bookedSeats;
-
-  @override
-  void initState() {
-    super.initState();
-    _initializeStream();
-  }
-
-  void _initializeStream() {
-    _bookedSeats = FirestoreService.instance.watchBookedSeats(
-      widget.show.id,
-      widget.slotIndex,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _SessionTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.show.id != widget.show.id ||
-        oldWidget.slotIndex != widget.slotIndex) {
-      _initializeStream();
-    }
-  }
-
+  late final Stream<List<int>> bookedSeats = FirestoreService.instance
+      .watchBookedSeats(widget.show.id, widget.slotIndex);
   @override
   Widget build(BuildContext context) {
+    final show = widget.show;
+    final slotIndex = widget.slotIndex;
+
     return Card(
       elevation: 0,
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.line),
       ),
       child: ListTile(
         leading: const Icon(Icons.schedule),
-        title: Text(widget.show.timeSlots[widget.slotIndex]),
-
+        title: Text(show.timeSlots[slotIndex]),
         subtitle: StreamBuilder<List<int>>(
-          stream: _bookedSeats,
+          stream: bookedSeats,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Text(
-                'Unable to load booked seats',
-                style: TextStyle(color: Colors.red),
-              );
-            }
-
-            if (!snapshot.hasData) {
-              return const Text('Loading booked seats...');
-            }
-
-            final booked = snapshot.data!.length;
-            final total = widget.show.totalSeats;
-
-            return Text('$booked of $total seats booked');
+            if (snapshot.hasError)
+              return const Text('Unable to load booked seats');
+            if (!snapshot.hasData) return const Text('Loading booked seats...');
+            return Text(
+              '${snapshot.data!.length} of ${show.totalSeats} seats booked',
+            );
           },
         ),
-
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => SessionSeatsScreen(
-              show: widget.show,
-              slotIndex: widget.slotIndex,
-            ),
+            builder: (_) =>
+                SessionSeatsScreen(show: show, slotIndex: slotIndex),
           ),
         ),
       ),

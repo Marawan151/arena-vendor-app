@@ -50,9 +50,12 @@ class FirestoreService {
     required List<String> timeSlots,
     required String imageBase64,
   }) async {
-    if (title.trim().isEmpty || title.length > 200 ||
-        description.trim().isEmpty || description.length > 4000 ||
-        timeSlots.isEmpty || timeSlots.length > kMaxSlots ||
+    if (title.trim().isEmpty ||
+        title.length > 200 ||
+        description.trim().isEmpty ||
+        description.length > 4000 ||
+        timeSlots.isEmpty ||
+        timeSlots.length > kMaxSlots ||
         timeSlots.toSet().length != timeSlots.length ||
         timeSlots.any((slot) => slot.trim().isEmpty || slot.length > 120)) {
       throw ArgumentError('Invalid show details or time slots.');

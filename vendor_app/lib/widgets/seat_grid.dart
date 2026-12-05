@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
 /// The seat map: a stage bar on top, then the seats in rows.
-/// Booked seats are filled orange, free seats are outlined.
+/// Booked seats are filled grey, free seats are outlined.
 class SeatGrid extends StatelessWidget {
   final Set<int> bookedSeats;
 
@@ -19,10 +19,7 @@ class SeatGrid extends StatelessWidget {
       builder: (context, constraints) {
         // Each seat has 4px margin on both sides. Shrink seats if the row is too wide.
         const gap = 8.0;
-        final seatSize = math.min(
-          48.0,
-          (constraints.maxWidth - gap * 11) / 11,
-        );
+        final seatSize = math.min(48.0, (constraints.maxWidth - gap * 11) / 11);
 
         return Column(
           children: [
@@ -54,8 +51,14 @@ class SeatGrid extends StatelessWidget {
                         SizedBox(width: seatSize + gap)
                       else
                         _Seat(
-                          number: row == 4 ? 37 + col : row * 9 + col + 1 - (col >= 6 ? 2 : 0),
-                          booked: bookedSeats.contains(row == 4 ? 37 + col : row * 9 + col + 1 - (col >= 6 ? 2 : 0)),
+                          number: row == 4
+                              ? 37 + col
+                              : row * 9 + col + 1 - (col >= 6 ? 2 : 0),
+                          booked: bookedSeats.contains(
+                            row == 4
+                                ? 37 + col
+                                : row * 9 + col + 1 - (col >= 6 ? 2 : 0),
+                          ),
                           size: seatSize,
                         ),
                   ],
@@ -97,7 +100,7 @@ class _Seat extends StatelessWidget {
           style: TextStyle(
             fontSize: size * 0.36,
             fontWeight: FontWeight.w600,
-            color: booked ? Colors.white : AppColors.teal,
+            color: booked ? AppColors.ink : AppColors.teal,
           ),
         ),
       ),

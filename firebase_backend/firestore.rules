@@ -1,25 +1,62 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isVendor() {
-      return request.auth != null &&
-        request.auth.uid == "Cyh0P7T6QvXaLoQXTkvSBh56xf22";
+    function signedIn() { return request.auth != null; }
+    function isVendor() { return signedIn() && request.auth.uid == 'Cyh0P7T6QvXaLoQXTkvSBh56xf22'; }
+    function isCustomer() { return signedIn() && !isVendor() && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function validSeats(seats) {
+      return seats is list && seats.size() <= 47 && seats.size() == seats.toSet().size()
+        && seats.hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]);
     }
-
+    function bookingPath(id) { return /databases/$(database)/documents/bookings/$(id); }
+    function showPath(id) { return /databases/$(database)/documents/shows/$(id); }
+    function sessionPath(showId, sessionId) { return /databases/$(database)/documents/shows/$(showId)/sessions/$(sessionId); }
+    function slotId(index) { return ['0','1','2','3','4'][index]; }
+    function validDelta(before, after, added) {
+      return validSeats(before) && validSeats(after) && validSeats(added) && added.size() > 0
+        && !before.hasAny(added) && after.hasAll(before) && after.hasAll(added)
+        && after.size() == before.size() + added.size();
+    }
+    function validSessionUpdate(showId, sessionId) {
+      let next = request.resource.data;
+      let previous = resource.data;
+      let id = next.lastBookingId;
+      let b = getAfter(bookingPath(id)).data;
+      return next.diff(previous).affectedKeys().hasOnly(['bookedSeats','lastBookingId'])
+        && id is string && !exists(bookingPath(id)) && existsAfter(bookingPath(id))
+        && b.userId == request.auth.uid && b.showId == showId
+        && b.slotIndex is int && b.slotIndex >= 0 && b.slotIndex < 5
+        && slotId(b.slotIndex) == sessionId
+        && b.slotLabel == previous.slotLabel
+        && validDelta(previous.bookedSeats,next.bookedSeats,b.seats);
+    }
+    function validBooking(id) {
+      let b = request.resource.data;
+      let parent = get(showPath(b.showId)).data;
+      let session = sessionPath(b.showId,slotId(b.slotIndex));
+      let before = get(session).data;
+      let after = getAfter(session).data;
+      return b.keys().hasAll(['showId','showTitle','slotIndex','slotLabel','seats','userId','userEmail','createdAt'])
+        && b.keys().hasOnly(['showId','showTitle','slotIndex','slotLabel','seats','userId','userEmail','createdAt'])
+        && b.userId == request.auth.uid && b.userEmail == request.auth.token.email
+        && b.createdAt == request.time && b.showTitle == parent.title
+        && b.slotIndex is int && b.slotIndex >= 0 && b.slotIndex < parent.timeSlots.size()
+        && b.slotLabel == before.slotLabel && b.slotLabel == parent.timeSlots[b.slotIndex]
+        && after.lastBookingId == id && validDelta(before.bookedSeats,after.bookedSeats,b.seats);
+    }
     match /shows/{showId} {
-      allow read: if request.auth != null;
-      allow write: if isVendor();
-
+      allow read: if signedIn();
+      allow create, update, delete: if isVendor();
       match /sessions/{sessionId} {
-        allow read: if request.auth != null;
-        allow write: if isVendor();
+        allow read: if signedIn();
+        allow create, delete: if isVendor();
+        allow update: if isVendor() || (isCustomer() && validSessionUpdate(showId,sessionId));
       }
     }
-
     match /bookings/{bookingId} {
-      allow read, delete: if isVendor();
+      allow read: if isVendor() || (isCustomer() && resource.data.userId == request.auth.uid);
+      allow create: if isCustomer() && validBooking(bookingId);
+      allow delete: if isVendor();
     }
   }
 }
