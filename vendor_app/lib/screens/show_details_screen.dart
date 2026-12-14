@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/firestore_service.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../cubits/live_cubit.dart';
+import '../cubits/shows_cubit.dart';
+import '../cubits/session_cubit.dart';
 import '../theme.dart';
 import '../utils/format.dart';
 import '../widgets/show_image.dart';
@@ -44,9 +49,17 @@ class ShowDetailsScreen extends StatelessWidget {
                 ),
               );
 
-              if (confirmed == true) {
-                await FirestoreService.instance.deleteShow(show.id);
-                if (context.mounted) Navigator.pop(context);
+              if (confirmed == true && context.mounted) {
+                try {
+                  await context.read<ShowMutationCubit>().deleteShow(show.id);
+                  if (context.mounted) Navigator.pop(context);
+                } catch (error) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not delete show: $error')),
+                    );
+                  }
+                }
               }
             },
           ),
@@ -117,8 +130,16 @@ class _SessionTile extends StatefulWidget {
 }
 
 class _SessionTileState extends State<_SessionTile> {
-  late final Stream<List<int>> bookedSeats = FirestoreService.instance
-      .watchBookedSeats(widget.show.id, widget.slotIndex);
+  late final SessionCubit _sessionCubit = SessionCubit(
+    widget.show.id,
+    widget.slotIndex,
+  );
+  @override
+  void dispose() {
+    _sessionCubit.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final show = widget.show;
@@ -135,11 +156,12 @@ class _SessionTileState extends State<_SessionTile> {
       child: ListTile(
         leading: const Icon(Icons.schedule),
         title: Text(show.timeSlots[slotIndex]),
-        subtitle: StreamBuilder<List<int>>(
-          stream: bookedSeats,
+        subtitle: BlocBuilder<SessionCubit, LiveState<List<int>>>(
+          bloc: _sessionCubit,
           builder: (context, snapshot) {
-            if (snapshot.hasError)
+            if (snapshot.hasError) {
               return const Text('Unable to load booked seats');
+            }
             if (!snapshot.hasData) return const Text('Loading booked seats...');
             return Text(
               '${snapshot.data!.length} of ${show.totalSeats} seats booked',
@@ -150,8 +172,11 @@ class _SessionTileState extends State<_SessionTile> {
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                SessionSeatsScreen(show: show, slotIndex: slotIndex),
+            builder: (_) => SessionSeatsScreen(
+              show: show,
+              slotIndex: slotIndex,
+              sessionCubit: _sessionCubit,
+            ),
           ),
         ),
       ),

@@ -41,6 +41,8 @@ dependencies:
   flutter_local_notifications: ^23.0.2
   intl: ^0.20.3
   firebase_auth: ^7.1.0
+  flutter_bloc: ^9.1.2
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:

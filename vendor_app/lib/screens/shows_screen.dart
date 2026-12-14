@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/firestore_service.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../cubits/live_cubit.dart';
+import '../cubits/shows_cubit.dart';
 import '../widgets/show_card.dart';
 import 'add_show_screen.dart';
 
@@ -13,9 +17,6 @@ class ShowsScreen extends StatefulWidget {
 }
 
 class _ShowsScreenState extends State<ShowsScreen> {
-  late final Stream<List<Show>> _showsStream = FirestoreService.instance
-      .watchShows();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,8 +29,7 @@ class _ShowsScreenState extends State<ShowsScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Add show'),
       ),
-      body: StreamBuilder<List<Show>>(
-        stream: _showsStream,
+      body: BlocBuilder<ShowsCubit, LiveState<List<Show>>>(
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(child: Text('Could not load shows.'));

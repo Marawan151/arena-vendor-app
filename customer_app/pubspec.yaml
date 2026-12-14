@@ -41,6 +41,7 @@ dependencies:
   flutter_bloc: ^9.1.2
   equatable: ^3.0.0
   intl: ^0.20.3
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

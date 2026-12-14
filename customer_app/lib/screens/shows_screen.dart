@@ -1,18 +1,24 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubits/search_cubit.dart';
-import '../services/auth_service.dart';
-import '../services/firestore_service.dart';
+import '../cubits/auth_cubit.dart';
+import '../cubits/data_cubits.dart';
+import '../cubits/live_cubit.dart';
+import '../models/record_data.dart';
 import '../widgets/show_card.dart';
 import 'booking_history_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => SearchCubit(), child: const ShowsPage());
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => SearchCubit()),
+      BlocProvider(create: (_) => ShowsCubit()),
+    ],
+    child: const ShowsPage(),
+  );
 }
 
 class ShowsPage extends StatefulWidget {
@@ -22,7 +28,6 @@ class ShowsPage extends StatefulWidget {
 }
 
 class _ShowsPageState extends State<ShowsPage> {
-  late final stream = FirestoreService.instance.watchShows();
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -40,7 +45,7 @@ class _ShowsPageState extends State<ShowsPage> {
           tooltip: 'Sign out',
           icon: const Icon(Icons.logout),
           onPressed: () async {
-            await AuthService.instance.signOut();
+            await context.read<AuthActionsCubit>().signOut();
           },
         ),
       ],
@@ -58,8 +63,7 @@ class _ShowsPageState extends State<ShowsPage> {
           ),
         ),
         Expanded(
-          child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: stream,
+          child: BlocBuilder<ShowsCubit, LiveState<List<RecordData>>>(
             builder: (context, snap) {
               if (snap.hasError) {
                 return Center(
@@ -70,7 +74,7 @@ class _ShowsPageState extends State<ShowsPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               final search = context.watch<SearchCubit>().state;
-              final docs = snap.data!.docs
+              final docs = snap.data!
                   .where(
                     (d) => ('${d.data()['title'] ?? ''}')
                         .toLowerCase()

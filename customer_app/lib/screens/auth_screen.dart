@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../theme.dart';
-import '../services/auth_service.dart';
+import '../cubits/auth_cubit.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -31,12 +31,16 @@ class _AuthPageState extends State<AuthPage> {
     });
     try {
       if (register) {
-        await AuthService.instance.register(email.text.trim(), password.text);
+        await context.read<AuthActionsCubit>().register(
+          email.text.trim(),
+          password.text,
+        );
       } else {
-        await AuthService.instance.signIn(email.text.trim(), password.text);
+        await context.read<AuthActionsCubit>().signIn(
+          email.text.trim(),
+          password.text,
+        );
       }
-    } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => error = e.message ?? e.code);
     } catch (e) {
       if (mounted) setState(() => error = '$e');
     } finally {

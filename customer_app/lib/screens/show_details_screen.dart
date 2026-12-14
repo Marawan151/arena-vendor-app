@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../services/firestore_service.dart';
+import '../cubits/data_cubits.dart';
+import '../cubits/live_cubit.dart';
+import '../models/record_data.dart';
 import '../utils/format.dart';
 import '../widgets/show_photo.dart';
 import 'session_seats_screen.dart';
@@ -14,22 +16,27 @@ class DetailsPage extends StatefulWidget {
 }
 
 class _DetailsPageState extends State<DetailsPage> {
-  late final showStream = FirestoreService.instance.watchShow(widget.showId);
-  late final sessionStream = FirestoreService.instance.watchSessions(
-    widget.showId,
-  );
+  late final _showCubit = ShowDetailsCubit(widget.showId);
+  late final _sessionsCubit = SessionsCubit(widget.showId);
+  @override
+  void dispose() {
+    _showCubit.close();
+    _sessionsCubit.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Show details')),
-    body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: showStream,
+    body: BlocBuilder<ShowDetailsCubit, LiveState<RecordData>>(
+      bloc: _showCubit,
       builder: (context, snap) {
         if (snap.hasError) return Center(child: Text('${snap.error}'));
         if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         final m = snap.data!.data();
-        if (m == null) {
+        if (!snap.data!.exists) {
           return const Center(child: Text('This show is no longer available.'));
         }
         final slots = (m['timeSlots'] as List?) ?? [];
@@ -53,15 +60,15 @@ class _DetailsPageState extends State<DetailsPage> {
                     'Choose a session',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                    stream: sessionStream,
+                  BlocBuilder<SessionsCubit, LiveState<List<RecordData>>>(
+                    bloc: _sessionsCubit,
                     builder: (context, s) {
                       if (s.hasError) return Text('${s.error}');
                       if (!s.hasData) {
                         return const Center(child: CircularProgressIndicator());
                       }
                       final sessions = {
-                        for (final d in s.data!.docs) d.id: d.data(),
+                        for (final d in s.data!) d.id: d.data(),
                       };
                       return Column(
                         children: [

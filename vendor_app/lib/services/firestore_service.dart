@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../constants.dart';
 import '../models/show.dart';
+import '../models/reservation.dart';
+import 'watch_changes.dart';
 
 /// Every Firestore call of the vendor app lives in this one class.
-/// Screens never talk to Firestore directly, they just call these methods.
+/// Cubits call these methods; screens consume Cubit states.
 ///
 /// Database layout (share it with the customer-app and database teammates):
 ///
@@ -33,12 +35,10 @@ class FirestoreService {
   // ---------------------------------------------------------------- shows
 
   /// Live list of all shows, newest first.
-  /// A Stream keeps emitting a fresh list every time something changes in Firestore.
+  /// Only changed documents are decoded after the initial snapshot.
   Stream<List<Show>> watchShows() {
-    return _shows
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs.map(Show.fromDoc).toList());
+    return watchChanges<Show>(_shows.orderBy('createdAt', descending: true),
+        Show.fromDoc, 'vendor shows');
   }
 
   /// Saves a new show plus one empty "session" document per time slot.
@@ -114,6 +114,14 @@ class FirestoreService {
       slotIndex,
     ).snapshots().map((doc) => _seatsFrom(doc.data()));
   }
+
+  Stream<Reservation?> watchReservation(String id) => _bookings.doc(id).snapshots().map((doc) {
+    final data = doc.data();
+    if (data == null) return null;
+    return Reservation(id: id, showId: data['showId'] as String,
+      title: data['showTitle'] as String, slotLabel: data['slotLabel'] as String,
+      slotIndex: (data['slotIndex'] as num).toInt(), seats: _seatsFrom({'bookedSeats': data['seats']}));
+  });
 
   /// One-time read: how many seats are booked in this session right now.
   Future<int> countBookedSeats(String showId, int slotIndex) async {

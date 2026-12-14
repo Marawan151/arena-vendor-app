@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/show.dart';
-import '../services/firestore_service.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../cubits/live_cubit.dart';
+import '../cubits/session_cubit.dart';
 import '../theme.dart';
 import '../utils/format.dart';
 import '../widgets/seat_grid.dart';
@@ -9,11 +13,13 @@ import '../widgets/seat_grid.dart';
 class SessionSeatsScreen extends StatefulWidget {
   final Show show;
   final int slotIndex;
+  final SessionCubit? sessionCubit;
 
   const SessionSeatsScreen({
     super.key,
     required this.show,
     required this.slotIndex,
+    this.sessionCubit,
   });
 
   @override
@@ -21,8 +27,13 @@ class SessionSeatsScreen extends StatefulWidget {
 }
 
 class _SessionSeatsScreenState extends State<SessionSeatsScreen> {
-  late final Stream<List<int>> _bookedSeats = FirestoreService.instance
-      .watchBookedSeats(widget.show.id, widget.slotIndex);
+  late final SessionCubit _sessionCubit =
+      widget.sessionCubit ?? SessionCubit(widget.show.id, widget.slotIndex);
+  @override
+  void dispose() {
+    if (widget.sessionCubit == null) _sessionCubit.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +48,8 @@ class _SessionSeatsScreenState extends State<SessionSeatsScreen> {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: StreamBuilder<List<int>>(
-        stream: _bookedSeats,
+      body: BlocBuilder<SessionCubit, LiveState<List<int>>>(
+        bloc: _sessionCubit,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(

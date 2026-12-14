@@ -17,3 +17,28 @@ key.properties
 
 *.rar
 firebase-debug.log*
+
+# Generated files and archives
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/node_modules/
+.dist/
+*.apk
+*.aab
+*.zip
+*.rar
+*.log
+
+# Private credentials
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+local.properties
+.dev.vars
+.dev.vars.*
+.wrangler/

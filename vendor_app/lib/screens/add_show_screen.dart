@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../constants.dart';
-import '../services/firestore_service.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../cubits/shows_cubit.dart';
 import '../utils/format.dart';
 
 class _Slot {
@@ -143,7 +146,7 @@ class _AddShowScreenState extends State<AddShowScreen> {
     setState(() => _saving = true);
 
     try {
-      await FirestoreService.instance.addShow(
+      await context.read<ShowMutationCubit>().addShow(
         title: _titleCtrl.text.trim(),
         description: _descCtrl.text.trim(),
         date: _date!,

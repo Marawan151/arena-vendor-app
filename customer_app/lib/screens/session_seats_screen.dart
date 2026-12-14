@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../theme.dart';
 import '../utils/format.dart';
-import '../services/auth_service.dart';
-import '../services/firestore_service.dart';
+import '../cubits/data_cubits.dart';
+import '../cubits/live_cubit.dart';
+import '../models/record_data.dart';
 import '../cubits/selection_cubit.dart';
 import '../widgets/seat_grid.dart';
 import '../widgets/seat_legend.dart';
@@ -20,8 +20,8 @@ class SeatsPage extends StatelessWidget {
     required this.slotLabel,
   });
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => SelectionCubit(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [BlocProvider(create: (_) => SelectionCubit()), BlocProvider(create: (_) => BookingCubit())],
     child: SeatBody(showId: showId, slotIndex: slotIndex, slotLabel: slotLabel),
   );
 }
@@ -40,18 +40,22 @@ class SeatBody extends StatefulWidget {
 }
 
 class _SeatBodyState extends State<SeatBody> {
-  late final stream = FirestoreService.instance.watchSession(
-    widget.showId,
-    widget.slotIndex,
-  );
+  late final _sessionCubit = SessionCubit(widget.showId, widget.slotIndex);
+  @override
+  void dispose() {
+    _sessionCubit.close();
+    super.dispose();
+  }
   bool busy = false;
   Future<void> book(Set<int> requested) async {
-    if (AuthService.instance.currentUser == null || requested.isEmpty || busy)
+    if (requested.isEmpty || busy) {
       return;
+    }
     setState(() => busy = true);
     final chosen = requested.toList()..sort();
     try {
-      await FirestoreService.instance.bookSeats(
+      final bookingCubit = context.read<BookingCubit>();
+      await bookingCubit.bookSeats(
         showId: widget.showId,
         slotIndex: widget.slotIndex,
         requested: requested,
@@ -62,7 +66,7 @@ class _SeatBodyState extends State<SeatBody> {
           context: context,
           builder: (c) => AlertDialog(
             title: const Text('Booking confirmed'),
-            content: Text('Seats ${chosen.join(', ')} reserved successfully.'),
+            content: Text("Seats ${chosen.join(', ')} reserved successfully." + (bookingCubit.notificationFailed ? '\nVendor notification could not be confirmed. Your booking is saved.' : '')),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c),
@@ -85,8 +89,8 @@ class _SeatBodyState extends State<SeatBody> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.slotLabel)),
-    body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: stream,
+    body: BlocBuilder<SessionCubit, LiveState<RecordData>>(
+      bloc: _sessionCubit,
       builder: (context, snap) {
         if (snap.hasError) {
           return Center(child: Text('Unable to load seats: ${snap.error}'));
@@ -97,7 +101,7 @@ class _SeatBodyState extends State<SeatBody> {
         if (!snap.data!.exists) {
           return const Center(child: Text('Session no longer available.'));
         }
-        final booked = seatsOf(snap.data!.data()?['bookedSeats']).toSet();
+        final booked = seatsOf(snap.data!.data()['bookedSeats']).toSet();
         final selected = context.watch<SelectionCubit>().state;
         final availableSelected = selected.difference(booked);
         final stale = selected.intersection(booked).isNotEmpty;

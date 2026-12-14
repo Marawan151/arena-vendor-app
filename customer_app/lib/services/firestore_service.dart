@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'auth_service.dart';
+import 'watch_changes.dart';
+import '../models/record_data.dart';
 import '../utils/format.dart';
 
 class FirestoreService {
@@ -9,20 +11,22 @@ class FirestoreService {
   FirebaseFirestore get db => FirebaseFirestore.instance;
   DocumentReference<Map<String, dynamic>> show(String id) =>
       db.collection('shows').doc(id);
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchShows() =>
-      db.collection('shows').orderBy('createdAt', descending: true).snapshots();
-  Stream<DocumentSnapshot<Map<String, dynamic>>> watchShow(String id) =>
-      show(id).snapshots();
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchSessions(String id) =>
-      show(id).collection('sessions').snapshots();
-  Stream<DocumentSnapshot<Map<String, dynamic>>> watchSession(
-    String id,
-    int slotIndex,
-  ) => show(id).collection('sessions').doc('$slotIndex').snapshots();
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchBookings(String uid) =>
-      db.collection('bookings').where('userId', isEqualTo: uid).snapshots();
+  RecordData _record(DocumentSnapshot<Map<String, dynamic>> doc) => RecordData(
+    doc.id, {for (final e in (doc.data() ?? <String, dynamic>{}).entries)
+      e.key: e.value is Timestamp ? (e.value as Timestamp).toDate() : e.value},
+    exists: doc.exists,
+  );
+  Stream<List<RecordData>> watchShows() => watchChanges<RecordData>(
+      db.collection('shows').orderBy('createdAt', descending: true), _record, 'customer shows');
+  Stream<RecordData> watchShow(String id) => show(id).snapshots().map(_record);
+  Stream<List<RecordData>> watchSessions(String id) => watchChanges<RecordData>(
+      show(id).collection('sessions'), _record, 'customer sessions $id');
+  Stream<RecordData> watchSession(String id, int slotIndex) =>
+      show(id).collection('sessions').doc('$slotIndex').snapshots().map(_record);
+  Stream<List<RecordData>> watchBookings(String uid) => watchChanges<RecordData>(
+      db.collection('bookings').where('userId', isEqualTo: uid), _record, 'customer history');
 
-  Future<void> bookSeats({
+  Future<String> bookSeats({
     required String showId,
     required int slotIndex,
     required Set<int> requested,
@@ -60,5 +64,6 @@ class FirestoreService {
         'createdAt': FieldValue.serverTimestamp(),
       });
     });
+    return booking.id;
   }
 }
